@@ -32,8 +32,10 @@ const env = {
   appSlug: "rdv-manager-app",
   // S3 URL of the app logo - set this to the URL returned by generate_image when creating custom logo
   // Leave empty to use the default icon from assets/images/icon.png
-  logoUrl: "",
+  logoUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663283247707/nvmqzPQixsbxvSKH7GJH4B/icon-KiQrjgQCWPtqUjk4uLpQP4.png",
   scheme: schemeFromBundleId,
+  // App branding name
+  appDisplayName: "RDV Manager",
   iosBundleId: bundleId,
   androidPackage: bundleId,
 };
@@ -42,10 +44,12 @@ const config: ExpoConfig = {
   name: env.appName,
   slug: env.appSlug,
   version: "1.0.0",
+  description: "Application de gestion de rendez-vous avec notifications de rappel",
   orientation: "portrait",
   icon: "./assets/images/icon.png",
   scheme: env.scheme,
   userInterfaceStyle: "automatic",
+  backgroundColor: "#ffffff",
   newArchEnabled: true,
   ios: {
     supportsTablet: true,
