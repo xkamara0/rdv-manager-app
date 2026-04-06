@@ -21,10 +21,20 @@ export default function HomeScreen() {
     return dateA.getTime() - dateB.getTime();
   });
 
-  // Filtrer les rendez-vous à venir
+  // Séparer les rendez-vous à venir et passés
+  const now = new Date();
   const upcomingAppointments = sortedAppointments.filter(apt => {
-    const appointmentTime = new Date(`${apt.date}T${apt.time}`);
-    return appointmentTime > new Date();
+    const [year, month, day] = apt.date.split('-').map(Number);
+    const [hours, minutes] = apt.time.split(':').map(Number);
+    const appointmentTime = new Date(year, month - 1, day, hours, minutes);
+    return appointmentTime > now;
+  });
+
+  const pastAppointments = sortedAppointments.filter(apt => {
+    const [year, month, day] = apt.date.split('-').map(Number);
+    const [hours, minutes] = apt.time.split(':').map(Number);
+    const appointmentTime = new Date(year, month - 1, day, hours, minutes);
+    return appointmentTime <= now;
   });
 
   const handleAddAppointment = async (formData: AppointmentFormData) => {
@@ -76,29 +86,51 @@ export default function HomeScreen() {
       <View className="px-4 pt-4 pb-2">
         <Text className="text-3xl font-bold text-foreground">Mes rendez-vous</Text>
         <Text className="text-sm text-muted mt-1">
-          {upcomingAppointments.length} rendez-vous à venir
+          {upcomingAppointments.length} à venir • {pastAppointments.length} passés
         </Text>
       </View>
 
       {/* Liste des rendez-vous */}
-      {upcomingAppointments.length > 0 ? (
-        <FlatList
-          data={upcomingAppointments}
-          keyExtractor={item => item.id}
-          renderItem={({ item }) => (
+      {sortedAppointments.length > 0 ? (
+        <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+          {/* Rendez-vous à venir */}
+          {upcomingAppointments.length > 0 && (
             <View className="px-4">
-              <AppointmentCard
-                appointment={item}
-                onPress={() => handleCardPress(item)}
-              />
+              <Text className="text-lg font-semibold text-foreground mb-3 mt-2">
+                À venir
+              </Text>
+              {upcomingAppointments.map(item => (
+                <View key={item.id}>
+                  <AppointmentCard
+                    appointment={item}
+                    onPress={() => handleCardPress(item)}
+                  />
+                </View>
+              ))}
             </View>
           )}
-          scrollEnabled={false}
-          contentContainerStyle={{ paddingBottom: 16 }}
-        />
+
+          {/* Rendez-vous passés */}
+          {pastAppointments.length > 0 && (
+            <View className="px-4">
+              <Text className="text-lg font-semibold text-foreground mb-3 mt-4">
+                Passés
+              </Text>
+              {pastAppointments.map(item => (
+                <View key={item.id}>
+                  <AppointmentCard
+                    appointment={item}
+                    onPress={() => handleCardPress(item)}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
+
+          <View className="h-32" />
+        </ScrollView>
       ) : (
         <View className="flex-1 items-center justify-center px-4">
-          <Text className="text-6xl mb-4">📅</Text>
           <Text className="text-lg font-semibold text-foreground mb-2">
             Aucun rendez-vous
           </Text>
@@ -124,7 +156,7 @@ export default function HomeScreen() {
           ]}
         >
           <View className="bg-primary rounded-full w-14 h-14 items-center justify-center shadow-lg">
-            <Text className="text-white text-3xl font-light">+</Text>
+            <Text className="text-white text-2xl font-light">+</Text>
           </View>
         </Pressable>
       </View>
@@ -137,7 +169,7 @@ export default function HomeScreen() {
               {selectedAppointment ? 'Modifier' : 'Ajouter'} un rendez-vous
             </Text>
             <Pressable onPress={() => setShowForm(false)}>
-              <Text className="text-primary font-semibold text-lg">✕</Text>
+              <Text className="text-primary font-semibold text-lg">Fermer</Text>
             </Pressable>
           </View>
           <AppointmentForm
@@ -156,7 +188,7 @@ export default function HomeScreen() {
               Détails du rendez-vous
             </Text>
             <Pressable onPress={() => setShowDetail(false)}>
-              <Text className="text-primary font-semibold text-lg">✕</Text>
+              <Text className="text-primary font-semibold text-lg">Fermer</Text>
             </Pressable>
           </View>
 

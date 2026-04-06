@@ -30,3 +30,9 @@
 - [ ] Créer l'écran de paramètres
 - [x] Implémenter la navigation entre les écrans
 - [x] Ajouter les icônes appropriées
+
+
+## Bugs à corriger
+
+- [x] Les rendez-vous n'apparaissent pas après l'enregistrement
+- [x] Retirer tous les emojis et stickers de l'interface

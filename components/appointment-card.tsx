@@ -57,14 +57,14 @@ export function AppointmentCard({ appointment, onPress }: AppointmentCardProps) 
 
         {/* Date et lieu */}
         <View className="flex-row items-center mb-1">
-          <Text className="text-xs text-muted mr-2">📅</Text>
+          <Text className="text-xs text-muted mr-2">•</Text>
           <Text className="text-sm text-muted">
             {formattedDate}
           </Text>
         </View>
 
         <View className="flex-row items-center">
-          <Text className="text-xs text-muted mr-2">📍</Text>
+          <Text className="text-xs text-muted mr-2">•</Text>
           <Text className="text-sm text-muted flex-1">
             {appointment.location}
           </Text>
