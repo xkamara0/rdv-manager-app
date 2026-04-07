@@ -105,9 +105,9 @@ export default function HomeScreen() {
   return (
     <ScreenContainer className="p-0">
       {/* En-tête */}
-      <View className="px-4 pt-4 pb-2">
-        <Text className="text-3xl font-bold text-foreground">Mes rendez-vous</Text>
-        <Text className="text-sm text-muted mt-1">
+      <View className="px-6 pt-6 pb-4">
+        <Text className="text-4xl font-bold text-foreground">Rendez-vous</Text>
+        <Text className="text-sm text-muted mt-2">
           {upcomingAppointments.length} à venir • {pastAppointments.length} passés
         </Text>
       </View>
@@ -117,8 +117,8 @@ export default function HomeScreen() {
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
           {/* Rendez-vous à venir */}
           {upcomingAppointments.length > 0 && (
-            <View className="px-4">
-              <Text className="text-lg font-semibold text-foreground mb-3 mt-2">
+            <View className="px-6">
+              <Text className="text-sm font-semibold text-muted mb-3 mt-4 uppercase tracking-wider">
                 À venir
               </Text>
               {upcomingAppointments.map(item => (
@@ -134,8 +134,8 @@ export default function HomeScreen() {
 
           {/* Rendez-vous passés */}
           {pastAppointments.length > 0 && (
-            <View className="px-4">
-              <Text className="text-lg font-semibold text-foreground mb-3 mt-4">
+            <View className="px-6">
+              <Text className="text-sm font-semibold text-muted mb-3 mt-6 uppercase tracking-wider">
                 Passés
               </Text>
               {pastAppointments.map(item => (
@@ -152,7 +152,10 @@ export default function HomeScreen() {
           <View className="h-32" />
         </ScrollView>
       ) : (
-        <View className="flex-1 items-center justify-center px-4">
+        <View className="flex-1 items-center justify-center px-6">
+          <View className="w-16 h-16 rounded-full bg-muted/10 items-center justify-center mb-4">
+            <Text className="text-3xl">-</Text>
+          </View>
           <Text className="text-lg font-semibold text-foreground mb-2">
             Aucun rendez-vous
           </Text>
@@ -163,7 +166,7 @@ export default function HomeScreen() {
       )}
 
       {/* Bouton flottant Ajouter */}
-      <View className="absolute bottom-6 right-6">
+      <View className="absolute bottom-8 right-6">
         <Pressable
           onPress={() => {
             setSelectedAppointment(null);
@@ -172,13 +175,13 @@ export default function HomeScreen() {
           }}
           style={({ pressed }) => [
             {
-              transform: [{ scale: pressed ? 0.95 : 1 }],
+              transform: [{ scale: pressed ? 0.93 : 1 }],
               opacity: pressed ? 0.8 : 1,
             },
           ]}
         >
-          <View className="bg-primary rounded-full w-14 h-14 items-center justify-center shadow-lg">
-            <Text className="text-white text-2xl font-light">+</Text>
+          <View className="bg-primary rounded-full w-16 h-16 items-center justify-center shadow-lg">
+            <Text className="text-white text-3xl font-light">+</Text>
           </View>
         </Pressable>
       </View>

@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -12,6 +11,7 @@ import {
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { AppointmentFormData, Appointment } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { useState } from 'react';
 
 interface AppointmentFormProps {
   initialData?: Appointment;
@@ -52,6 +52,7 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
     if (selectedDate) {
       const dateString = selectedDate.toISOString().split('T')[0];
       setFormData(prev => ({ ...prev, date: dateString }));
+      if (errors.date) setErrors(prev => ({ ...prev, date: '' }));
     }
   };
 
@@ -63,27 +64,18 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
       const hours = String(selectedTime.getHours()).padStart(2, '0');
       const minutes = String(selectedTime.getMinutes()).padStart(2, '0');
       setFormData(prev => ({ ...prev, time: `${hours}:${minutes}` }));
+      if (errors.time) setErrors(prev => ({ ...prev, time: '' }));
     }
   };
 
-  const validateForm = () => {
+  const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.name.trim()) {
-      newErrors.name = 'Le nom est requis';
-    }
-    if (!formData.type.trim()) {
-      newErrors.type = 'Le type de rendez-vous est requis';
-    }
-    if (!formData.date) {
-      newErrors.date = 'La date est requise';
-    }
-    if (!formData.time) {
-      newErrors.time = 'L\'heure est requise';
-    }
-    if (!formData.location.trim()) {
-      newErrors.location = 'Le lieu est requis';
-    }
+    if (!formData.name.trim()) newErrors.name = 'Le nom est requis';
+    if (!formData.type.trim()) newErrors.type = 'Le type est requis';
+    if (!formData.date) newErrors.date = 'La date est requise';
+    if (!formData.time) newErrors.time = 'L\'heure est requise';
+    if (!formData.location.trim()) newErrors.location = 'Le lieu est requis';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -95,12 +87,12 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
     }
   };
 
-  const [dateObj, setDateObj] = useState(() => {
+  const [dateObj] = useState(() => {
     const [year, month, day] = formData.date.split('-').map(Number);
     return new Date(year, month - 1, day);
   });
 
-  const [timeObj, setTimeObj] = useState(() => {
+  const [timeObj] = useState(() => {
     const [hours, minutes] = formData.time.split(':').map(Number);
     const d = new Date();
     d.setHours(hours, minutes);
@@ -109,19 +101,17 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
 
   return (
     <ScrollView className="flex-1 bg-background">
-      <View className="p-4 gap-4">
+      <View className="p-6 gap-6">
         {/* Nom */}
         <View>
-          <Text className="text-sm font-semibold text-foreground mb-1">
-            Nom de la personne/entreprise *
+          <Text className="text-sm font-semibold text-foreground mb-2">
+            Nom de la personne/entreprise
           </Text>
           <TextInput
             className={cn(
-              'border rounded-lg px-3 py-2 text-foreground bg-surface',
-              errors.name ? 'border-error' : 'border-border'
+              'border rounded-xl px-4 py-3 text-foreground bg-surface',
+              errors.name ? 'border-error border-2' : 'border-border'
             )}
-            placeholder="Ex: Jean Dupont"
-            placeholderTextColor="#9BA1A6"
             value={formData.name}
             onChangeText={text => {
               setFormData(prev => ({ ...prev, name: text }));
@@ -135,8 +125,8 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
 
         {/* Type de rendez-vous */}
         <View>
-          <Text className="text-sm font-semibold text-foreground mb-1">
-            Type de rendez-vous *
+          <Text className="text-sm font-semibold text-foreground mb-2">
+            Type de rendez-vous
           </Text>
           <Pressable
             onPress={() => setShowTypeModal(true)}
@@ -144,11 +134,11 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
           >
             <View
               className={cn(
-                'border rounded-lg px-3 py-2 bg-surface',
-                errors.type ? 'border-error' : 'border-border'
+                'border rounded-xl px-4 py-3 bg-surface',
+                errors.type ? 'border-error border-2' : 'border-border'
               )}
             >
-              <Text className={formData.type ? 'text-foreground' : 'text-muted'}>
+              <Text className={formData.type ? 'text-foreground font-medium' : 'text-muted'}>
                 {formData.type || 'Sélectionner un type'}
               </Text>
             </View>
@@ -161,7 +151,7 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
         {/* Modal pour sélectionner le type */}
         <Modal visible={showTypeModal} transparent animationType="slide">
           <View className="flex-1 bg-black/50 justify-end">
-            <View className="bg-background rounded-t-2xl">
+            <View className="bg-background rounded-t-3xl">
               <View className="p-4 border-b border-border flex-row justify-between items-center">
                 <Text className="text-lg font-semibold text-foreground">
                   Type de rendez-vous
@@ -182,7 +172,7 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
                     style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
                   >
                     <View className="p-4 border-b border-border">
-                      <Text className="text-foreground">{item}</Text>
+                      <Text className="text-foreground font-medium">{item}</Text>
                     </View>
                   </Pressable>
                 )}
@@ -194,13 +184,11 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
 
         {/* Numéro de téléphone */}
         <View>
-          <Text className="text-sm font-semibold text-foreground mb-1">
+          <Text className="text-sm font-semibold text-foreground mb-2">
             Numéro de téléphone
           </Text>
           <TextInput
-            className="border border-border rounded-lg px-3 py-2 text-foreground bg-surface"
-            placeholder="Ex: +33 6 12 34 56 78"
-            placeholderTextColor="#9BA1A6"
+            className="border border-border rounded-xl px-4 py-3 text-foreground bg-surface"
             keyboardType="phone-pad"
             value={formData.phone}
             onChangeText={text => setFormData(prev => ({ ...prev, phone: text }))}
@@ -209,8 +197,8 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
 
         {/* Date */}
         <View>
-          <Text className="text-sm font-semibold text-foreground mb-1">
-            Date du rendez-vous *
+          <Text className="text-sm font-semibold text-foreground mb-2">
+            Date du rendez-vous
           </Text>
           <Pressable
             onPress={() => setShowDatePicker(true)}
@@ -218,11 +206,11 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
           >
             <View
               className={cn(
-                'border rounded-lg px-3 py-2 bg-surface',
-                errors.date ? 'border-error' : 'border-border'
+                'border rounded-xl px-4 py-3 bg-surface',
+                errors.date ? 'border-error border-2' : 'border-border'
               )}
             >
-              <Text className="text-foreground">
+              <Text className="text-foreground font-medium">
                 {new Date(formData.date).toLocaleDateString('fr-FR', {
                   weekday: 'long',
                   year: 'numeric',
@@ -249,8 +237,8 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
 
         {/* Heure */}
         <View>
-          <Text className="text-sm font-semibold text-foreground mb-1">
-            Heure du rendez-vous *
+          <Text className="text-sm font-semibold text-foreground mb-2">
+            Heure du rendez-vous
           </Text>
           <Pressable
             onPress={() => setShowTimePicker(true)}
@@ -258,11 +246,11 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
           >
             <View
               className={cn(
-                'border rounded-lg px-3 py-2 bg-surface',
-                errors.time ? 'border-error' : 'border-border'
+                'border rounded-xl px-4 py-3 bg-surface',
+                errors.time ? 'border-error border-2' : 'border-border'
               )}
             >
-              <Text className="text-foreground">{formData.time}</Text>
+              <Text className="text-foreground font-medium">{formData.time}</Text>
             </View>
           </Pressable>
           {errors.time && (
@@ -281,16 +269,14 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
 
         {/* Lieu */}
         <View>
-          <Text className="text-sm font-semibold text-foreground mb-1">
-            Lieu du rendez-vous *
+          <Text className="text-sm font-semibold text-foreground mb-2">
+            Lieu du rendez-vous
           </Text>
           <TextInput
             className={cn(
-              'border rounded-lg px-3 py-2 text-foreground bg-surface',
-              errors.location ? 'border-error' : 'border-border'
+              'border rounded-xl px-4 py-3 text-foreground bg-surface',
+              errors.location ? 'border-error border-2' : 'border-border'
             )}
-            placeholder="Ex: Bureau, Café, Visioconférence"
-            placeholderTextColor="#9BA1A6"
             value={formData.location}
             onChangeText={text => {
               setFormData(prev => ({ ...prev, location: text }));
@@ -303,25 +289,27 @@ export function AppointmentForm({ initialData, onSubmit, onCancel }: Appointment
         </View>
 
         {/* Boutons */}
-        <View className="flex-row gap-3 mt-4">
+        <View className="gap-3 mt-4">
           <Pressable
-            onPress={onCancel}
-            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }, { flex: 1 }]}
+            onPress={handleSubmit}
+            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
           >
-            <View className="bg-muted/20 rounded-lg py-3 items-center">
-              <Text className="text-foreground font-semibold">Annuler</Text>
+            <View className="bg-primary rounded-xl py-4 items-center">
+              <Text className="text-white font-semibold text-base">Enregistrer</Text>
             </View>
           </Pressable>
 
           <Pressable
-            onPress={handleSubmit}
-            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }, { flex: 1 }]}
+            onPress={onCancel}
+            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
           >
-            <View className="bg-primary rounded-lg py-3 items-center">
-              <Text className="text-white font-semibold">Enregistrer</Text>
+            <View className="bg-muted/20 rounded-xl py-4 items-center">
+              <Text className="text-foreground font-semibold text-base">Annuler</Text>
             </View>
           </Pressable>
         </View>
+
+        <View className="h-6" />
       </View>
     </ScrollView>
   );

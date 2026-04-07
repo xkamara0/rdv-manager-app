@@ -42,3 +42,9 @@
 
 - [x] Changer les notifications pour déclencher à l'heure exacte du rendez-vous (au lieu de 1h avant)
 - [x] Ajouter un bouton de test de notification
+
+
+## Amélioration du design
+
+- [x] Améliorer le design global au style des grandes marques
+- [x] Retirer toutes les suggestions/placeholders des champs de texte

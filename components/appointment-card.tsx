@@ -1,7 +1,5 @@
-import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Appointment } from '@/lib/types';
-import { cn } from '@/lib/utils';
 
 interface AppointmentCardProps {
   appointment: Appointment;
@@ -9,21 +7,17 @@ interface AppointmentCardProps {
 }
 
 export function AppointmentCard({ appointment, onPress }: AppointmentCardProps) {
-  // Formater la date
-  const [year, month, day] = appointment.date.split('-');
-  const dateObj = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-  const formattedDate = dateObj.toLocaleDateString('fr-FR', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
-
-  // Vérifier si le rendez-vous est passé
-  const now = new Date();
-  const appointmentDateTime = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+  const [year, month, day] = appointment.date.split('-').map(Number);
   const [hours, minutes] = appointment.time.split(':').map(Number);
-  appointmentDateTime.setHours(hours, minutes);
-  const isPast = appointmentDateTime < now;
+  const appointmentTime = new Date(year, month - 1, day, hours, minutes);
+  const now = new Date();
+  const isPast = appointmentTime <= now;
+
+  const formattedDate = new Date(appointment.date).toLocaleDateString('fr-FR', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
 
   return (
     <Pressable
@@ -34,48 +28,59 @@ export function AppointmentCard({ appointment, onPress }: AppointmentCardProps) 
         },
       ]}
     >
-      <View
-        className={cn(
-          'bg-surface rounded-lg p-4 mb-3 border border-border',
-          isPast && 'opacity-60'
-        )}
-      >
-        {/* En-tête: Nom et heure */}
-        <View className="flex-row justify-between items-start mb-2">
-          <Text className="text-lg font-semibold text-foreground flex-1 pr-2">
-            {appointment.name}
-          </Text>
-          <Text className="text-sm font-medium text-primary">
-            {appointment.time}
-          </Text>
-        </View>
-
-        {/* Type de rendez-vous */}
-        <Text className="text-sm text-muted mb-2">
-          {appointment.type}
-        </Text>
-
-        {/* Date et lieu */}
-        <View className="flex-row items-center mb-1">
-          <Text className="text-xs text-muted mr-2">•</Text>
-          <Text className="text-sm text-muted">
-            {formattedDate}
-          </Text>
-        </View>
-
-        <View className="flex-row items-center">
-          <Text className="text-xs text-muted mr-2">•</Text>
-          <Text className="text-sm text-muted flex-1">
-            {appointment.location}
-          </Text>
-        </View>
-
-        {/* Badge de statut */}
-        {isPast && (
-          <View className="mt-2 bg-muted/20 rounded px-2 py-1">
-            <Text className="text-xs text-muted">Passé</Text>
+      <View className="bg-surface rounded-2xl p-4 mb-3 border border-border">
+        {/* En-tête avec nom et type */}
+        <View className="flex-row justify-between items-start mb-3">
+          <View className="flex-1">
+            <Text className="text-base font-semibold text-foreground">
+              {appointment.name}
+            </Text>
+            <Text className="text-sm text-muted mt-1">
+              {appointment.type}
+            </Text>
           </View>
-        )}
+          {isPast && (
+            <View className="bg-muted/20 rounded-full px-2 py-1">
+              <Text className="text-xs text-muted font-medium">Passé</Text>
+            </View>
+          )}
+        </View>
+
+        {/* Ligne de séparation */}
+        <View className="h-px bg-border mb-3" />
+
+        {/* Date, heure et lieu */}
+        <View className="gap-2">
+          <View className="flex-row items-center">
+            <Text className="text-xs text-muted mr-2 font-medium">DATE</Text>
+            <Text className="text-sm text-foreground font-medium">
+              {formattedDate}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center">
+            <Text className="text-xs text-muted mr-2 font-medium">HEURE</Text>
+            <Text className="text-sm text-foreground font-medium">
+              {appointment.time}
+            </Text>
+          </View>
+
+          <View className="flex-row items-start">
+            <Text className="text-xs text-muted mr-2 font-medium">LIEU</Text>
+            <Text className="text-sm text-foreground font-medium flex-1">
+              {appointment.location}
+            </Text>
+          </View>
+
+          {appointment.phone && (
+            <View className="flex-row items-center">
+              <Text className="text-xs text-muted mr-2 font-medium">TEL</Text>
+              <Text className="text-sm text-primary font-medium">
+                {appointment.phone}
+              </Text>
+            </View>
+          )}
+        </View>
       </View>
     </Pressable>
   );
