@@ -20,14 +20,15 @@ const NOTIFICATION_SETTINGS_KEY = '@rdv_manager_notification_settings';
 
 const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   enabled: true,
-  minutesBefore: 60,
+  minutesBefore: 0, // Notification à l'heure exacte du rendez-vous
 };
 
 export function AppointmentsProvider({ children }: { children: React.ReactNode }) {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(
-    DEFAULT_NOTIFICATION_SETTINGS
-  );
+  const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>({
+    enabled: true,
+    minutesBefore: 0, // Notification à l'heure exacte du rendez-vous
+  });
   const [isLoaded, setIsLoaded] = useState(false);
 
   // Charger les rendez-vous et les paramètres au démarrage
@@ -70,25 +71,23 @@ export function AppointmentsProvider({ children }: { children: React.ReactNode }
         const [year, month, day] = appointment.date.split('-').map(Number);
         const [hours, minutes] = appointment.time.split(':').map(Number);
 
+        // Utiliser l'heure locale du rendez-vous
         const appointmentDateTime = new Date(year, month - 1, day, hours, minutes);
 
-        // Calculer le moment du rappel
-        const notificationTime = new Date(appointmentDateTime.getTime() - notificationSettings.minutesBefore * 60000);
-
         // Ne pas programmer de notification si elle est dans le passé
-        if (notificationTime < new Date()) {
+        if (appointmentDateTime < new Date()) {
           return undefined;
         }
 
         const notificationId = await Notifications.scheduleNotificationAsync({
           content: {
-            title: 'Rappel de rendez-vous',
-            body: `Rendez-vous avec ${appointment.name} dans ${notificationSettings.minutesBefore} minutes`,
+            title: 'Rendez-vous',
+            body: `Rendez-vous avec ${appointment.name} - ${appointment.location}`,
             data: { appointmentId: appointment.id },
           },
           trigger: {
             type: Notifications.SchedulableTriggerInputTypes.DATE,
-            date: notificationTime,
+            date: appointmentDateTime,
           },
         });
 

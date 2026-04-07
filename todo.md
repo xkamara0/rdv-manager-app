@@ -36,3 +36,9 @@
 
 - [x] Les rendez-vous n'apparaissent pas après l'enregistrement
 - [x] Retirer tous les emojis et stickers de l'interface
+
+
+## Nouvelles demandes
+
+- [x] Changer les notifications pour déclencher à l'heure exacte du rendez-vous (au lieu de 1h avant)
+- [x] Ajouter un bouton de test de notification

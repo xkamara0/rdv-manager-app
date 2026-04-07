@@ -7,6 +7,7 @@ import { AppointmentForm } from '@/components/appointment-form';
 import { useAppointments } from '@/lib/appointments-context';
 import { AppointmentFormData, Appointment } from '@/lib/types';
 import * as Haptics from 'expo-haptics';
+import * as Notifications from 'expo-notifications';
 
 export default function HomeScreen() {
   const { appointments, addAppointment, updateAppointment, deleteAppointment } = useAppointments();
@@ -71,6 +72,27 @@ export default function HomeScreen() {
       setSelectedAppointment(null);
     } catch (error) {
       console.error('Erreur lors de la suppression:', error);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    }
+  };
+
+  const handleTestNotification = async () => {
+    if (!selectedAppointment) return;
+    try {
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: 'Test - Rendez-vous',
+          body: `Rendez-vous avec ${selectedAppointment.name} - ${selectedAppointment.location}`,
+          data: { appointmentId: selectedAppointment.id },
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+          seconds: 2,
+        }
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (error) {
+      console.error('Erreur lors du test de notification:', error);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     }
   };
@@ -212,7 +234,6 @@ export default function HomeScreen() {
                   <Text className="text-sm font-semibold text-muted mb-1">Téléphone</Text>
                   <Pressable
                     onPress={() => {
-                      // Ouvrir l'app téléphone
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     }}
                   >
@@ -248,6 +269,15 @@ export default function HomeScreen() {
 
               {/* Boutons d'action */}
               <View className="gap-3">
+                <Pressable
+                  onPress={handleTestNotification}
+                  style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
+                >
+                  <View className="bg-warning rounded-lg py-3 items-center">
+                    <Text className="text-white font-semibold">Tester la notification</Text>
+                  </View>
+                </Pressable>
+
                 <Pressable
                   onPress={() => {
                     setShowDetail(false);
